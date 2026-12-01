@@ -1,6 +1,6 @@
 {
   "name": "REDEFINE Income Planner",
-  "short_name": "REDEFINE Income",
+  "short_name": "Income",
   "description": "See how sales activity builds into income, from agent to GM.",
   "start_url": "./",
   "scope": "./",

@@ -1,6 +1,6 @@
 // Network first and always revalidated, so phones get updates as soon as they are online; falls back to the cache offline.
-const CACHE = 'redefine-income-v2';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'calc.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'redefine-income-v3';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'calc.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/brand-mark.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
