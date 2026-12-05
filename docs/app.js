@@ -436,7 +436,7 @@
   }
 
   $('years').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button data-year="${n}" aria-label="Year ${n}">Y${n}</button>`).join('');
-  document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.view); });
+  document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showView(b.dataset.view); });
   const pick = e => { const b = e.target.closest('[data-year]'); if (b) setYear(+b.dataset.year); };
   $('years').addEventListener('click', pick);
   $('chart').addEventListener('click', pick);
@@ -484,5 +484,40 @@
   $('defSliders').innerHTML = ['defNB', 'defYears'].map(controlHtml).join('');
   buildMae();
   document.querySelector('.period').addEventListener('click', e => { const b = e.target.closest('[data-period]'); if (b) setPeriod(+b.dataset.period); });
-  setView('agent');
+  /* ---------- iPhone feel: tabs cross-fade (View Transitions), a pill slides behind the chosen option, presses sink ---------- */
+  const reducedMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const seen = {};
+  function showView(v) {
+    const run = () => {
+      setView(v); segPills();
+      const m = ['rates', 'deferred', 'mae'].includes(v) ? v : 'planner';   // first time a screen shows, its cards rise in once
+      if (!seen[m]) { seen[m] = 1; const el = $(m); el.classList.add('enter'); setTimeout(() => el.classList.remove('enter'), 900); }
+    };
+    if (v === view || !document.startViewTransition || reducedMotion() || document.hidden) return run();
+    const de = document.documentElement; de.dataset.nav = 'fade';
+    try {
+      const vt = document.startViewTransition(run);
+      vt.ready.catch(() => {}); vt.updateCallbackDone.catch(() => {});
+      vt.finished.then(() => { if (de.dataset.nav === 'fade') delete de.dataset.nav; }, () => { delete de.dataset.nav; });
+    } catch (e) { delete de.dataset.nav; run(); }
+  }
+  function segPills(still) {
+    document.querySelectorAll('.tabs, .mode, .period').forEach(box => {
+      const on = box.querySelector(':scope > button[aria-selected="true"], :scope > button[aria-pressed="true"]');
+      let pill = box.querySelector(':scope > .sel-pill');
+      if (!on) { if (pill) pill.remove(); box.classList.remove('pilled'); return; }
+      if (!on.offsetWidth) return;   // inside a hidden screen: placed when it shows
+      const fresh = !pill;
+      if (fresh) { pill = document.createElement('i'); pill.className = 'sel-pill'; box.insertBefore(pill, box.firstChild); box.classList.add('pilled'); }
+      pill.style.transition = fresh || still === true || reducedMotion() ? 'none' : '';
+      pill.style.width = on.offsetWidth + 'px'; pill.style.height = on.offsetHeight + 'px';
+      pill.style.transform = 'translate3d(' + on.offsetLeft + 'px,' + on.offsetTop + 'px,0)';
+    });
+  }
+  document.addEventListener('click', () => requestAnimationFrame(segPills));
+  addEventListener('resize', () => segPills(true));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => segPills(true)));
+  document.addEventListener('touchstart', () => {}, {passive: true});   // lets iPhone show :active (the press-down look)
+
+  showView('agent');
 })();

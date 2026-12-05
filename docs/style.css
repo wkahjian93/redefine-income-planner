@@ -152,3 +152,71 @@ details .ctl:first-of-type{border-top:0}
 .promo-card details{margin-top:6px}
 footer{margin:14px 16px 0;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 22px);font-size:11.5px;line-height:1.5;color:var(--muted)}
 footer strong{color:var(--cream);font-weight:600}
+
+/* ===== iPhone feel: depth + motion =====
+   One easing family like iOS: --ease (quick out, soft landing) and --spring (tiny overshoot).
+   Depth on this dark theme = darker layered shadows + a faint top highlight; backdrop-filter only on the sticky hero bar.
+   Charts stay flat and keep their own quick height tweens. Reduced motion turns it all off (bottom). */
+:root{--ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.36,.64,1);
+  --sh1:0 1px 1px rgba(0,0,0,.35),0 8px 22px -8px rgba(0,0,0,.55);
+  --sh2:0 2px 4px rgba(0,0,0,.4),0 14px 36px -6px rgba(0,0,0,.65);
+  --hi:inset 0 1px 0 rgba(255,255,255,.06)}
+
+/* surfaces float */
+.card,.rate{box-shadow:var(--hi),var(--sh1)}
+.summary-line,.six,.promo-live{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+/* sticky hero: dark glass, content slides under it */
+.hero{background:color-mix(in srgb,var(--ink) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 10px 24px -16px rgba(0,0,0,.8)}
+/* buttons: faint top edge so they look pressable */
+.years button,.plan button,.step{box-shadow:var(--hi),0 1px 2px rgba(0,0,0,.35)}
+.years button[aria-pressed=true],.plan button[aria-pressed=true]{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 12px -5px rgba(232,176,75,.45)}
+.step{background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0))}
+
+/* tabs and switches: the chosen colour is a pill that slides between options (app.js segPills) */
+.tabs,.mode,.period{position:relative}
+.tabs{box-shadow:inset 0 1px 2px rgba(0,0,0,.4),0 1px 0 rgba(255,255,255,.03)}
+.mode,.period{box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.tabs>button,.mode>button,.period>button{position:relative;z-index:1}
+.sel-pill{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:9px;will-change:transform;
+  transition:transform .42s var(--ease),width .42s var(--ease),height .42s var(--ease)}
+.tabs .sel-pill{background:radial-gradient(120% 100% at 30% 10%,#F6CB74 0%,var(--gold) 60%,#C9902F 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 4px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.35),0 6px 14px -6px rgba(232,176,75,.55)}
+.mode .sel-pill,.period .sel-pill{border-radius:8px;background:var(--cream);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 6px rgba(0,0,0,.45)}
+.tabs.pilled>button[aria-selected=true],.mode.pilled>button[aria-pressed=true],.period.pilled>button[aria-pressed=true]{background:none}
+
+/* press feedback: everything tappable sinks a little and springs back */
+.tabs button,.mode button,.period button,.years button,.plan button,.step,.link{
+  transition:transform .35s var(--spring),color .25s var(--ease),background-color .2s,border-color .2s,box-shadow .25s var(--ease),opacity .2s}
+.tabs button:active,.mode button:active,.period button:active{transform:scale(.94);transition-duration:.08s}
+.years button:active,.plan button:active,.step:active,.link:active{transform:scale(.95);transition-duration:.08s}
+.bar:active .stack,.dchart button:active span{opacity:1}
+summary{transition:opacity .2s var(--ease)}
+summary:active{opacity:.6}
+
+/* first time a screen shows, its cards rise in once (never on slider moves) */
+main.enter>.card,#rates.enter>*{animation:rise .45s var(--ease) both}
+main.enter>:nth-child(2){animation-delay:30ms}main.enter>:nth-child(3){animation-delay:60ms}main.enter>:nth-child(4){animation-delay:90ms}
+main.enter>:nth-child(5){animation-delay:120ms}main.enter>:nth-child(6){animation-delay:150ms}main.enter>:nth-child(7){animation-delay:180ms}main.enter>:nth-child(n+8){animation-delay:210ms}
+@keyframes rise{from{opacity:0;transform:translate3d(0,8px,0)}}
+
+/* tab change: the page cross-fades, the header with the tabs stays put (View Transitions; instant where missing) */
+.top{view-transition-name:topbar}
+::view-transition-group(*){animation-duration:.42s;animation-timing-function:var(--ease)}
+::view-transition-old(topbar){animation:none;opacity:0}
+::view-transition-new(topbar){animation:none}
+html[data-nav=fade]::view-transition-old(root){animation:.2s ease-out both vt-fade-out}
+html[data-nav=fade]::view-transition-new(root){animation:.28s var(--ease) both vt-fade-in}
+@keyframes vt-fade-out{to{opacity:0}}
+@keyframes vt-fade-in{from{opacity:0;transform:scale(.985)}}
+
+/* print stays flat */
+@media print{
+  *,*::before,*::after{box-shadow:none!important;animation:none!important;transition:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .hero{background:var(--ink)}.sel-pill{display:none}
+  .tabs.pilled>button[aria-selected=true]{background:var(--gold)}.mode.pilled>button[aria-pressed=true],.period.pilled>button[aria-pressed=true]{background:var(--cream)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
